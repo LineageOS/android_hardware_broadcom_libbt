@@ -200,6 +200,9 @@ static int op(bt_vendor_opcode_t opcode, void *param)
 
         case BT_VND_OP_USERIAL_CLOSE:
             {
+#if (BT_WAKE_ON_LE == TRUE)
+                wole_set_mode(FALSE);
+#endif
                 userial_vendor_close();
             }
             break;
@@ -214,7 +217,11 @@ static int op(bt_vendor_opcode_t opcode, void *param)
         case BT_VND_OP_LPM_SET_MODE:
             {
                 uint8_t *mode = (uint8_t *) param;
+#if (BT_WAKE_ON_LE == TRUE)
+                retval = wole_set_mode(*mode);
+#else
                 retval = hw_lpm_enable(*mode);
+#endif
             }
             break;
 
@@ -262,6 +269,9 @@ static void cleanup( void )
 {
     BTVNDDBG("cleanup");
 
+#if (BT_WAKE_ON_LE == TRUE)
+    wole_set_mode(FALSE);
+#endif
     upio_cleanup();
 
     bt_vendor_cbacks = NULL;

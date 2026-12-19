@@ -431,6 +431,47 @@
 #define HW_END_WITH_HCI_RESET    TRUE
 #endif
 
+/* BT_WAKE_ON_LE
+
+    When set to TRUE, Broadcom sleep mode (LPM) is not enabled. Instead the
+    controller is programmed to pulse the host wake line only when it sees an
+    LE advertisement matching WOLE_MANUFACTURER_PATTERN, with a pulse length
+    per remote key, so that other Bluetooth traffic can't wake the host.
+    This matches the Amlogic vendor library on BCM4359C0 based devices.
+*/
+#ifndef BT_WAKE_ON_LE
+#define BT_WAKE_ON_LE                   FALSE
+#endif
+
+/* WOLE_PULSE_TIME_POWER, WOLE_PULSE_TIME_NETFLIX
+
+    Key index, key code and host wake pulse length for each remote key
+*/
+#ifndef WOLE_PULSE_TIME_POWER
+#define WOLE_PULSE_TIME_POWER           { 0x00, 0x01, 0x10 }
+#endif
+
+#ifndef WOLE_PULSE_TIME_NETFLIX
+#define WOLE_PULSE_TIME_NETFLIX         { 0x01, 0x02, 0x20 }
+#endif
+
+/* WOLE_MANUFACTURER_PATTERN
+
+    Manufacturer specific advertising data that wakes the host
+*/
+#ifndef WOLE_MANUFACTURER_PATTERN
+#define WOLE_MANUFACTURER_PATTERN       { 0xff, 0xff, 'A', 'm', 'l', 'o', 'g', 'i', 'c' }
+#endif
+
+/* WOLE_BTWAKE_EVT_PATH
+
+    Kernel parameter reading 1 while the host was resumed by RTC, during which
+    Wake on LE is left as is
+*/
+#ifndef WOLE_BTWAKE_EVT_PATH
+#define WOLE_BTWAKE_EVT_PATH            "/sys/module/amlogic_wireless/parameters/btwake_evt"
+#endif
+
 /******************************************************************************
 **  Extern variables and functions
 ******************************************************************************/
@@ -438,6 +479,10 @@
 extern bt_vendor_callbacks_t *bt_vendor_cbacks;
 
 extern int hw_set_audio_state(bt_vendor_op_audio_state_t *p_state);
+
+#if (BT_WAKE_ON_LE == TRUE)
+extern int wole_set_mode(uint8_t turn_on);
+#endif
 
 #endif /* BT_VENDOR_BRCM_H */
 

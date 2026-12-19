@@ -67,5 +67,6 @@ cc_library_shared {
         "src/hardware.c",
         "src/upio.c",
         "src/userial_vendor.c",
+        "src/wole.c",
     ],
 }
